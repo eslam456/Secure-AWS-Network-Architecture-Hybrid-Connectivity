@@ -1,63 +1,62 @@
-# Secure-AWS-Network-Architecture-Hybrid-Connectivity
-Secure AWS Network Architecture &amp; Hybrid Connectivity(website)
-# AWS Hybrid Cloud Architecture with WireGuard VPN & Traffic Mirroring
+# Secure AWS Network Architecture & Hybrid Connectivity
 
-## Overview
-This repository contains the architecture documentation for a highly available, secure, and monitored AWS environment. The architecture features a public-facing web application, a private database tier, and secure hybrid connectivity to an on-premises network using WireGuard VPN and VPC Peering. 
+[![Program](https://img.shields.io/badge/Program-DEPI%20Cloud%20Security-blue)](https://github.com/eslam456/Secure-AWS-Network-Architecture-Hybrid-Connectivity)
+[![Group](https://img.shields.io/badge/Group-ONL5__ISS11__S4%20%7C%20Team%202-purple)](https://github.com/eslam456/Secure-AWS-Network-Architecture-Hybrid-Connectivity)
+[![IaC](https://img.shields.io/badge/IaC-AWS%20CloudFormation-orange)](https://github.com/eslam456/Secure-AWS-Network-Architecture-Hybrid-Connectivity)
+[![VPN](https://img.shields.io/badge/VPN-WireGuard%2010.8.0.0%2F24-green)](https://github.com/eslam456/Secure-AWS-Network-Architecture-Hybrid-Connectivity)
 
-It also includes comprehensive security and logging mechanisms utilizing AWS native services like CloudWatch, VPC Flow Logs, Athena, and AWS WAF.
-
-## Architecture Diagram
-
-![AWS Hybrid Cloud Architecture Diagram](./Untitled%20Diagram.jpg)
----
-
-## Core Components
-
-### 1. Edge & Frontend (Internet / Users)
-*   **Amazon CloudFront**: Acts as the Content Delivery Network (CDN) and entry point for internet users, providing low latency and DDoS protection.
-*   **S3 Frontend**: Hosts static web assets (HTML, CSS, JS, images) served directly via CloudFront.
-*   **AWS WAF (Web Application Firewall)**: Filters and monitors HTTP(S) requests to protect the application from common web exploits (SQL injection, XSS, etc.).
-
-### 2. Main VPC (`10.0.0.0/16`)
-The core AWS environment is divided into public and private subnets across multiple Availability Zones (AZ-a and AZ-b) for high availability.
-
-*   **Application Load Balancer (ALB)**: Distributes incoming application traffic from CloudFront across multiple targets (EC2 instances) in the public subnets.
-*   **Public Subnet 1 (AZ-a)**: 
-    *   Hosts an EC2 Instance (Web/App Server).
-*   **Public Subnet 2 (AZ-b)**:
-    *   Hosts an EC2 Instance (Web/App Server).
-    *   **EC2 (Traffic Mirror)**: Receives mirrored network traffic for deep packet inspection, analysis, or security monitoring.
-    *   **EC2 (SSM Managed & WireGuard Server)**: Acts as the VPN endpoint for hybrid connectivity and is managed securely via AWS Systems Manager (SSM).
-*   **Private Subnet 1 (AZ-a)**:
-    *   Hosts an isolated EC2 Instance (likely for internal processing or backend tasks).
-*   **Private Subnet 2 (AZ-b)**:
-    *   **Amazon RDS (MySQL)**: The relational database tier. It is isolated from the internet and only accessible from the application tier via **Port 3306**.
-*   **NAT Gateway**: Allows instances in the VPC (specifically those needing updates or external API access) to initiate outbound traffic to the internet while remaining private.
-*   **S3 Gateway Endpoint**: Allows secure, private routing from the VPC to Amazon S3 without traversing the public internet.
-
-### 3. Hybrid Connectivity & On-Premises (`192.168.0.0/16`)
-*   **VPC Peering**: Establishes a direct network connection between the Main AWS VPC and the on-premises network.
-*   **WireGuard VPN**: Provides secure, encrypted tunneling. 
-    *   Uses **UDP Port 51820**.
-    *   The WireGuard server sits in the Main VPC, while a WireGuard Client EC2 instance sits in the on-premises environment (or a simulated on-premises VPC).
-
-### 4. Monitoring, Logging & Security
-*   **CloudWatch Alarms & Dashboards**: Monitors the health, performance, and metrics of all AWS resources.
-*   **VPC Flow Logs**: Captures IP traffic going to and from network interfaces in the VPC.
-*   **Amazon Athena**: Enables interactive query analysis of the VPC Flow Logs stored in S3 for security auditing and troubleshooting.
+A production-grade, zero-trust multi-tier AWS network architecture featuring encrypted hybrid connectivity via **WireGuard VPN** and **AWS VPC Peering**, bastion-less management through **AWS Systems Manager (SSM)**, private service routing via **S3 Gateway Endpoints**, out-of-band packet inspection with **VPC Traffic Mirroring**, and automated threat telemetry using **VPC Flow Logs**, **Amazon Athena**, **CloudWatch**, and **Amazon SNS**.
 
 ---
 
-## Key Traffic Flows
+## 👥 Project Team & Metadata
 
-1.  **User Access**: Internet Users → CloudFront (WAF protected) → S3 (Static) OR Application Load Balancer → EC2 Instances in Public Subnets.
-2.  **Database Queries**: EC2 Instances → RDS MySQL over **Port 3306** (restricted to private subnets).
-3.  **Hybrid Access**: On-Premises Network (`192.168.0.0/16`) ↔ VPC Peering ↔ WireGuard VPN (**UDP 51820**) ↔ Main VPC (`10.0.0.0/16`).
-4.  **Monitoring**: Traffic is mirrored to the Traffic Mirror EC2 instance. VPC Flow Logs are sent to CloudWatch and can be queried via Athena.
+* **Program:** Digital Egypt Pioneers Initiative (DEPI) — Cloud Security Track
+* **Group & Team:** `ONL5_ISS11_S4` | Team 2
+* **Repository:** [`eslam456/Secure-AWS-Network-Architecture-Hybrid-Connectivity`](https://github.com/eslam456/Secure-AWS-Network-Architecture-Hybrid-Connectivity)
+* **Contributors:**
+  * **Eslam Rezk**
+  * **Eslam Elsayed**
+  * **Asser Elalfy**
+  * **Ahmed Gamal**
+  * **Mohamed Elbestawy**[cite: 1]
 
-## Security Highlights
-*   **Network Isolation**: Databases and backend instances reside in Private Subnets with no direct internet access.
-*   **Encrypted Tunnels**: WireGuard provides modern, high-performance encryption for hybrid traffic.
-*   **Managed Access**: EC2 instances utilize AWS Systems Manager (SSM) for secure remote management, reducing the need to open SSH/RDP ports.
-*   **Traffic Analysis**: Dedicated traffic mirroring allows security teams to analyze packet-level data without disrupting production workloads.
+---
+
+## 🏗️ System Architecture
+
+```text
+                                 [ Internet / Users ]
+                                    /            \
+                       UDP 51820   /              \  HTTPS (443)
+          +-----------------------+                +-----------------------+
+          |                                                                |
+          v                                                                v
++-------------------+                                       [ Amazon CloudFront + AWS WAF ]
+| On-Premises VPC   |                                              /               \
+| (192.168.0.0/16)  |                                             v                 v
+|                   |                                    [ S3 Frontend ]   [ Application Load Balancer ]
+| +---------------+ |   WireGuard Tunnel (10.8.0.0/24)                               |
+| | Public Sub 1  | | <---------------------------------+                            |
+| | WireGuard     | |                                   |            +---------------+---------------+
+| | Client EC2    | |   AWS VPC Peering (pcx-hybrid)    |            |                               |
+| +---------------+ | <-------------------------------+ |            v                               v
++-------------------+                                 | |  +-------------------+           +-------------------+
+                                                      | |  | Public Subnet 1   |           | Public Subnet 2   |
+  [ NAT Gateway ] <---------------------------------+ | |  | (AZ-a)            |           | (AZ-b)            |
+         ^                                          | | |  |                   |           |                   |
+         | Outbound                                 | | |  | [ Web/App EC2 ]   |           | [ SSM & WireGuard |
+         |                                          | | |  |        |          |           |   Server EC2 ]    |
++--------+------------------------------------------+-+-+--+--------|----------+-----------+---------|---------+
+| Main VPC (10.0.0.0/16)                            | |             |                                |         |
+|                                                   | |             +-----> [ Traffic Mirror ] <-----+         |
+|  +-------------------+   +-------------------+    | |             |                                |         |
+|  | Private Subnet 1  |   | Private Subnet 2  |    | |             +-----> [ S3 Gateway Endpoint ] <+         |
+|  | (AZ-a)            |   | (AZ-b)            |    | |             |                                |         |
+|  |                   |   |                   |    | |             +-----> [ Amazon RDS MySQL ] <---+         |
+|  | [ Backend EC2 ] --+   | [ RDS MySQL ]     |    | |                     (TCP Port 3306)                    |
+|  +-------------------+   +-------------------+    | |                                                        |
++---------------------------------------------------+-+--------------------------------------------------------+
+                                                      |
+                                                      +---> [ CloudWatch Alarms ] -> [ Amazon SNS ] -> [ Email ]
+                                                      +---> [ VPC Flow Logs ] -----> [ Amazon Athena ]
