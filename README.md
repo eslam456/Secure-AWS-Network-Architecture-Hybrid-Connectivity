@@ -22,7 +22,7 @@ A beginner-friendly, step-by-step guide to building a zero-trust, multi-tier AWS
 <table>
   <tr>
     <td bgcolor="#ffffff" align="center">
-      <img src="Untitled%20Diagram.2.0.png" alt="System Architecture" />
+      <img src="a.jpeg" alt="System Architecture" />
     </td>
   </tr>
 </table>
