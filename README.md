@@ -19,7 +19,7 @@ A beginner-friendly, step-by-step guide to building a zero-trust, multi-tier AWS
 
 ## Plain-English Architecture Overview
 
-![System Architecture](Untitled%20Diagram.2.0.png)
+![System Architecture](../Untitled%20Diagram.2.0.png)
 
 If you are brand new to AWS, here is what each piece in the diagram does in simple terms:
 * **VPC (Virtual Private Cloud):** Your own private, isolated data center inside AWS. We create two: **Main VPC (`10.0.0.0/16`)** for our cloud app, and **On-Premises VPC (`192.168.0.0/16`)** to simulate a company office network.
