@@ -60,3 +60,12 @@ A production-grade, zero-trust multi-tier AWS network architecture featuring enc
                                                       |
                                                       +---> [ CloudWatch Alarms ] -> [ Amazon SNS ] -> [ Email ]
                                                       +---> [ VPC Flow Logs ] -----> [ Amazon Athena ]
+
+Network / Subnet,CIDR Block,Availability Zone,Routing & Access Role
+Main Cloud VPC,10.0.0.0/16,"Multi-AZ (AZ-a, AZ-b)",Primary AWS production network container
+Public Subnet 1,10.0.1.0/24,AZ-a,"Application EC2 #1, NAT Gateway, S3 Gateway Endpoint"
+Public Subnet 2,10.0.2.0/24,AZ-b,"SSM-Managed EC2 & WireGuard Server, Traffic Mirror Analyzer"
+Private Subnet 1,10.0.3.0/24,AZ-a,Isolated backend EC2 compute (outbound-only via NAT Gateway)
+Private Subnet 2,10.0.4.0/24,AZ-b,Isolated Amazon RDS MySQL database (TCP 3306 only)
+On-Premises VPC,192.168.0.0/16,AZ-a (Simulated),Simulated corporate environment hosting WireGuard VPN client
+WireGuard Overlay,10.8.0.0/24,Cross-Site Tunnel,Encrypted overlay (10.8.0.1 AWS Server <-> 10.8.0.2 Client)
